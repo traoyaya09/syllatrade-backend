@@ -34,6 +34,11 @@ app.use(express.json());
 // ✅ Base route
 app.use('/api', transactionRoutes);
 
+// ✅ Health check route for Render
+app.get('/healthz', (req, res) => {
+  res.status(200).send('OK');
+});
+
 // ✅ MongoDB connection
 const PORT = process.env.PORT || 5000;
 const MONGO_URI = process.env.MONGO_URI;
