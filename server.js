@@ -8,11 +8,11 @@ const app = express();
 
 // ✅ Define allowed origins
 const allowedOrigins = [
-  'http://localhost:3000',
-  'http://192.168.1.13:3000',
-  'http://192.168.1.13:5000',
-  'https://ae06-2409-8a55-317f-54d0-d06a-aa73-71a3-49a1.ngrok-free.app'
+  'https://syllatrade.co',
+  'https://www.syllatrade.co',
+  'https://syllatrade-frontend.vercel.app'
 ];
+
 
 
 // ✅ Enhanced CORS middleware
