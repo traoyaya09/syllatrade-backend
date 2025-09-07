@@ -1,0 +1,192 @@
+{
+  "info": {
+    "name": "Transactions API",
+    "_postman_id": "d2e1c6e0-1234-5678-90ab-transaction-api",
+    "description": "Postman collection for TransactionController (create, verify, confirm-withdrawal, reject). Updated for QR code and access checks.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transactions",
+          "host": ["{{baseUrl}}"],
+          "path": ["transactions"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"serialNumber\": \"TXN-12345\",\n  \"senderName\": \"Alice\",\n  \"receiverName\": \"Bob\",\n  \"autoCode\": \"AUTO-9876\",\n  \"senderContact\": \"{{userEmail}}\",\n  \"receiverContact\": \"+987654321\",\n  \"depositOffice\": \"New York\",\n  \"withdrawalOffice\": \"Shanghai\",\n  \"sendDate\": \"2025-08-01\",\n  \"collectDate\": \"2025-08-20\",\n  \"bank\": \"HSBC\",\n  \"usdAmount\": 1000,\n  \"cnyAmount\": 7000\n}"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response contains transactionId, manualCode, and QR code\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property('transactionId');",
+              "    pm.expect(jsonData).to.have.property('manualCode');",
+              "    pm.expect(jsonData.qrCode).to.match(/^data:image\\/png;base64,/);",
+              "});",
+              "",
+              "// Save transactionId for later requests",
+              "pm.collectionVariables.set('transactionId', pm.response.json().transactionId);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Verify Transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transactions/verify",
+          "host": ["{{baseUrl}}"],
+          "path": ["transactions", "verify"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"{{transactionId}}\"\n}"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Transaction verified successfully\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Transaction verified\");",
+              "    pm.expect(jsonData).to.have.property(\"transaction\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Confirm Withdrawal",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transactions/confirm-withdrawal",
+          "host": ["{{baseUrl}}"],
+          "path": ["transactions", "confirm-withdrawal"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"{{transactionId}}\"\n}"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Transaction marked as Withdrawn\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Withdrawal confirmed successfully\");",
+              "    pm.expect(jsonData.transaction.status).to.eql(\"Withdrawn\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reject Transaction",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/transactions/reject",
+          "host": ["{{baseUrl}}"],
+          "path": ["transactions", "reject"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"transactionId\": \"{{transactionId}}\"\n}"
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Transaction rejected\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.eql(\"Transaction rejected successfully\");",
+              "    pm.expect(jsonData.transaction.status).to.eql(\"Rejected\");",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000/api"
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    },
+    {
+      "key": "userEmail",
+      "value": "alice@example.com"
+    }
+  ]
+}

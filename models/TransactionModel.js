@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
 const transactionSchema = new mongoose.Schema({
   serialNumber: String,
@@ -15,7 +15,14 @@ const transactionSchema = new mongoose.Schema({
   bank: String,
   usdAmount: Number,
   cnyAmount: Number,
+  status: {
+    type: String,
+    enum: ['Pending', 'Withdrawn', 'Rejected'],
+    default: 'Pending'
+  },
   createdAt: { type: Date, default: Date.now }
 });
 
-module.exports = mongoose.model('Transaction', transactionSchema);
+const Transaction = mongoose.model('Transaction', transactionSchema);
+
+export default Transaction;

@@ -1,17 +1,28 @@
-const express = require('express');
-const router = express.Router();
-const {
+import express from 'express';
+import {
   createTransaction,
+  getTransactions,
+  getTransactionById,
+  getTransactionHistory,
   verifyTransaction,
   confirmWithdrawal,
   rejectTransaction
-} = require('../controllers/TransactionController');
+} from '../controllers/TransactionController.js';
+import { protect, admin } from '../middleware/authMiddleware.js';
 
-// Define routes for the transaction actions
-router.post('/transactions', createTransaction); // match frontend POST
-router.post('/transactions/verify', verifyTransaction);
-router.post('/transactions/confirm-withdrawal', confirmWithdrawal);
-router.post('/transactions/reject', rejectTransaction);
+const router = express.Router();
+// ---------------- User Routes ----------------
+router.post('/', protect, createTransaction);
+router.get('/', protect, getTransactions);
 
-module.exports = router;
- 
+// ---------------- Admin Routes ----------------
+router.get('/admin/all', protect, admin, getTransactions);
+router.post('/admin/:id/verify', protect, admin, verifyTransaction);
+router.post('/admin/:id/confirm', protect, admin, confirmWithdrawal);
+router.post('/admin/:id/reject', protect, admin, rejectTransaction);
+
+// ---------------- User Routes with ID ----------------
+router.get('/:id', protect, getTransactionById);
+router.get('/:id/history', protect, getTransactionHistory);
+
+export default router;
